@@ -18,7 +18,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.10.1",
+    "@modelcontextprotocol/sdk": "1.26.0",
     "consul": "^2.0.1",
     "dotenv": "^16.5.0",
     "zod": "^3.24.3"
@@ -27,5 +27,9 @@
     "@types/jest": "^29.5.14",
     "@types/node": "^22.14.1",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "picomatch": "^2.3.2",
+    "uuid": "^14.0.0"
   }
 }

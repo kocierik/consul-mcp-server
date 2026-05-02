@@ -105,7 +105,7 @@ interface Partition {
 
 export function registerHealthChecks(server: McpServer, consul: Consul) {
   // Register a health check
-  server.tool(
+  (server.tool as any)(
     "register-health-check",
     "Register a health check with Consul",
     {
@@ -117,8 +117,8 @@ export function registerHealthChecks(server: McpServer, consul: Consul) {
       http: z.string().default("").optional().describe("HTTP endpoint to check"),
       interval: z.string().default("").optional().describe("Interval for the check (e.g., '10s', '1m')"),
       timeout: z.string().default("").optional().describe("Timeout for the check (e.g., '5s', '30s')"),
-    },
-    async ({ name, id, serviceId, notes, ttl, http, interval, timeout }) => {
+    } as any,
+    async ({ name, id, serviceId, notes, ttl, http, interval, timeout }: any) => {
       try {
         const checkId = id || name;
         const checkDefinition: any = {
@@ -150,13 +150,13 @@ export function registerHealthChecks(server: McpServer, consul: Consul) {
   );
   
   // Deregister a health check
-  server.tool(
+  (server.tool as any)(
     "deregister-health-check",
     "Deregister a health check from Consul",
     {
       id: z.string().default("").describe("ID of the health check to deregister"),
     },
-    async ({ id }) => {
+    async ({ id }: any) => {
       try {
         const success = await consul.agent.check.deregister(id);
         if (!success) {
@@ -170,13 +170,13 @@ export function registerHealthChecks(server: McpServer, consul: Consul) {
       }
     }
   );
-  server.tool(
+  (server.tool as any)(
     "get-health-checks",
     "Get health checks for a service",
     {
       service: z.string().default("").describe("Name of the service to get health checks for"),
     },
-    async ({ service }) => {
+    async ({ service }: any) => {
       try {
         const data = await consul.health.service({ service });
         if (!data || data.length === 0) {
@@ -201,7 +201,7 @@ export function registerHealthChecks(server: McpServer, consul: Consul) {
 
 export function registerCatalogServices(server: McpServer, consul: Consul) {
   // List all services in the catalog
-  server.tool(
+  (server.tool as any)(
     "list-catalog-services",
     "List all services in the catalog",
     {},
@@ -225,13 +225,13 @@ export function registerCatalogServices(server: McpServer, consul: Consul) {
     }
   );
 
-  server.tool(
+  (server.tool as any)(
     "get-catalog-service",
     "Get information about a specific service from the catalog",
     {
       service: z.string().default("").describe("Name of the service to get information for"),
     },
-    async ({ service }) => {
+    async ({ service }: any) => {
       try {
         const data = await consul.catalog.service.nodes(service);
         if (!data || data.length === 0) {
@@ -249,7 +249,7 @@ export function registerCatalogServices(server: McpServer, consul: Consul) {
 }
 
 export function registerCatalogNodes(server: McpServer, consul: Consul) {
-  server.tool(
+  (server.tool as any)(
     "get-catalog-nodes",
     "Get nodes from the catalog",
     {},
@@ -271,7 +271,7 @@ export function registerCatalogNodes(server: McpServer, consul: Consul) {
 }
 
 export function registerServiceList(server: McpServer, consul: Consul) {
-  server.tool(
+  (server.tool as any)(
     "get-services",
     "Get running services",
     {},
@@ -289,7 +289,7 @@ export function registerServiceList(server: McpServer, consul: Consul) {
 
 export function registerAgentServices(server: McpServer, consul: Consul) {
   // Register a service
-  server.tool(
+  (server.tool as any)(
     "register-service",
     "Register a service with Consul",
     {
@@ -298,8 +298,8 @@ export function registerAgentServices(server: McpServer, consul: Consul) {
       port: z.number().optional().describe("Port the service is running on"),
       address: z.string().default("").optional().describe("Address the service is running on"),
       tags: z.array(z.string()).optional().describe("Tags to associate with the service"),
-    },
-    async ({ name, id, port, address, tags }) => {
+    } as any,
+    async ({ name, id, port, address, tags }: any) => {
       try {
         const serviceId = id || name;
         const serviceDefinition: any = {
@@ -325,13 +325,13 @@ export function registerAgentServices(server: McpServer, consul: Consul) {
   );
   
   // Deregister a service
-  server.tool(
+  (server.tool as any)(
     "deregister-service",
     "Deregister a service from Consul",
     {
       id: z.string().default("").describe("ID of the service to deregister"),
     },
-    async ({ id }) => {
+    async ({ id }: any) => {
       try {
         await consul.agent.service.deregister(id);
         //if (!success) {
@@ -349,13 +349,13 @@ export function registerAgentServices(server: McpServer, consul: Consul) {
 
 export function registerKVStore(server: McpServer, consul: Consul) {
   // Get KV
-  server.tool(
+  (server.tool as any)(
     "get-kv",
     "Get a value from the KV store",
     {
       key: z.string().default("").describe("Key to get from the KV store"),
     },
-    async ({ key }) => {
+    async ({ key }: any) => {
       try {
         const data = await consul.kv.get(key);
         if (!data) {
@@ -372,13 +372,13 @@ export function registerKVStore(server: McpServer, consul: Consul) {
   );
   
   // List KV
-  server.tool(
+  (server.tool as any)(
     "list-kv",
     "List keys in the KV store",
     {
       prefix: z.string().default("").optional().describe("Prefix to filter keys by"),
     },
-    async ({ prefix = "" }) => {
+    async ({ prefix = "" }: any) => {
       try {
         const data = await consul.kv.keys(prefix);
         if (!data || data.length === 0) {
@@ -395,14 +395,14 @@ export function registerKVStore(server: McpServer, consul: Consul) {
   );
   
   // Put KV
-  server.tool(
+  (server.tool as any)(
     "put-kv",
     "Put a value in the KV store",
     {
       key: z.string().default("").describe("Key to put in the KV store"),
       value: z.string().default("").describe("Value to put in the KV store"),
     },
-    async ({ key, value }) => {
+    async ({ key, value }: any) => {
       try {
         const success = await consul.kv.set(key, value);
         if (!success) {
@@ -418,13 +418,13 @@ export function registerKVStore(server: McpServer, consul: Consul) {
   );
   
   // Delete KV
-  server.tool(
+  (server.tool as any)(
     "delete-kv",
     "Delete a key from the KV store",
     {
       key: z.string().default("").describe("Key to delete from the KV store"),
     },
-    async ({ key }) => {
+    async ({ key }: any) => {
       try {
         const success = await consul.kv.del(key);
         if (!success) {
@@ -442,7 +442,7 @@ export function registerKVStore(server: McpServer, consul: Consul) {
 
 export function registerSessionTools(server: McpServer, consul: Consul) {
   // List sessions
-  server.tool(
+  (server.tool as any)(
     "list-sessions",
     "List all sessions in Consul",
     {},
@@ -463,13 +463,13 @@ export function registerSessionTools(server: McpServer, consul: Consul) {
   );
 
   // Destroy a session
-  server.tool(
+  (server.tool as any)(
     "destroy-session",
     "Destroy a session in Consul",
     {
       id: z.string().default("").describe("ID of the session to destroy"),
     },
-    async ({ id }) => {
+    async ({ id }: any) => {
       try {
         const success = await consul.session.destroy(id);
         if (!success) {
@@ -495,7 +495,7 @@ export function registerSessionTools(server: McpServer, consul: Consul) {
 //       type: z.enum(["client", "management"]).describe("Type of ACL token"),
 //       rules: z.string().default("").optional().describe("ACL rules in HCL format"),
 //     },
-//     async ({ name, type, rules }) => {
+//     async ({ name, type, rules }: any) => {
 //       try {
 //         // @ts-ignore - The Consul type definitions are incomplete
 //         const token = await consul.acl.legacy.create({
@@ -537,14 +537,14 @@ export function registerSessionTools(server: McpServer, consul: Consul) {
 
 export function registerEventTools(server: McpServer, consul: Consul) {
   // Fire an event
-  server.tool(
+  (server.tool as any)(
     "fire-event",
     "Fire a new event",
     {
       name: z.string().default("").describe("Name of the event"),
       payload: z.string().default("").optional().describe("Event payload"),
     },
-    async ({ name, payload }) => {
+    async ({ name, payload }: any) => {
       try {
         // @ts-ignore - The Consul type definitions are incomplete
         const event = await consul.event.fire(name, payload || "");
@@ -557,13 +557,13 @@ export function registerEventTools(server: McpServer, consul: Consul) {
   );
 
   // List events
-  server.tool(
+  (server.tool as any)(
     "list-events",
     "List all events",
     {
       name: z.string().default("").optional().describe("Filter events by name"),
     },
-    async ({ name }) => {
+    async ({ name }: any) => {
       try {
         const events = await consul.event.list({ name });
         if (!events || events.length === 0) {
@@ -585,7 +585,7 @@ export function registerEventTools(server: McpServer, consul: Consul) {
 
 export function registerPreparedQueryTools(server: McpServer, consul: Consul) {
   // Create a prepared query
-  server.tool(
+  (server.tool as any)(
     "create-prepared-query",
     "Create a new prepared query",
     {
@@ -594,7 +594,7 @@ export function registerPreparedQueryTools(server: McpServer, consul: Consul) {
       nearestN: z.number().optional().describe("Number of nearest nodes to return"),
       datacenters: z.array(z.string()).optional().describe("Datacenters to query"),
     },
-    async ({ name, service, nearestN, datacenters }) => {
+    async ({ name, service, nearestN, datacenters }: any) => {
       try {
         // @ts-ignore - The Consul type definitions are incomplete
         const query = await consul.query.create({
@@ -616,13 +616,13 @@ export function registerPreparedQueryTools(server: McpServer, consul: Consul) {
   );
 
   // Execute a prepared query
-  server.tool(
+  (server.tool as any)(
     "execute-prepared-query",
     "Execute a prepared query",
     {
       id: z.string().default("").describe("ID of the prepared query"),
     },
-    async ({ id }) => {
+    async ({ id }: any) => {
       try {
         // @ts-ignore - The Consul type definitions are incomplete
         const results = await consul.query.execute(id);
@@ -637,7 +637,7 @@ export function registerPreparedQueryTools(server: McpServer, consul: Consul) {
 
 export function registerStatusTools(server: McpServer, consul: Consul) {
   // Get leader status
-  server.tool(
+  (server.tool as any)(
     "get-leader",
     "Get the current leader",
     {},
@@ -654,7 +654,7 @@ export function registerStatusTools(server: McpServer, consul: Consul) {
   );
 
   // Get peers
-  server.tool(
+  (server.tool as any)(
     "get-peers",
     "Get the current peers",
     {},
@@ -673,7 +673,7 @@ export function registerStatusTools(server: McpServer, consul: Consul) {
 
 export function registerAgentTools(server: McpServer, consul: Consul) {
   // Get agent members
-  server.tool(
+  (server.tool as any)(
     "get-agent-members",
     "Get agent members",
     {},
@@ -696,7 +696,7 @@ export function registerAgentTools(server: McpServer, consul: Consul) {
   );
 
   // Reload agent configuration
-  server.tool(
+  (server.tool as any)(
     "reload-agent",
     "Reload agent configuration",
     {},
@@ -717,15 +717,15 @@ export function registerAgentTools(server: McpServer, consul: Consul) {
 export function registerSystemTools(server: McpServer, consul: Consul) {
 
   // Get system health OK
-  server.tool(
+  (server.tool as any)(
     "get-health-service",
     "Get system health service",
     {
       name: z.string().default("").describe("Name of the partition").default(""),
       tag: z.string().default("").optional().describe("filter by tag").default(""),
       passing: z.boolean().optional().describe("restrict to passing checks").default(false),
-    },
-    async ({ name, tag, passing }) => {
+    } as any,
+    async ({ name, tag, passing }: any) => {
       try {
 
         // @ts-ignore - The Consul type definitions are incomplete
@@ -744,7 +744,7 @@ export function registerSystemTools(server: McpServer, consul: Consul) {
 export function registerAdditionalAgentTools(server: McpServer, consul: Consul) {
 
   // Get agent self
-  server.tool(
+  (server.tool as any)(
     "get-agent-self",
     "Get agent self information",
     {},
